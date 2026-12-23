@@ -24,23 +24,37 @@ async function openTV(){ if(TV.open)return; TV.open=true; hold=0; const tok=TV.t
   if(!state.ar){ if(state.room!==1||state.mode!=='in'){go(1);await nap(calm?30:1250)} view.pos.set(P+2.05,EYE,-.1);feetNow=0;fromP.copy(cam.position);fromQ.copy(cam.quaternion);fromF=cam.fov;blendIn=false;blend=0;view.yaw=Math.PI/2;view.pitch=.36;view.fov=innerWidth<innerHeight?72:52;untw(view);alignGyro();await nap(calm?30:900) }
   if(tok!==TV.tok||!TV.open)return; if(!inClaude&&!isFile)try{history.pushState({tv:1},'');TV.hist=true}catch{}
   $('tv').hidden=false; tvAnim(true); tab(TV.tab||'mon'); tellTV({led:state.led}); $('tvX').focus() }
-/* thoát: gỡ hẳn trình phát để tắt tiếng ngay, trả tivi về bảng điện */
-function ytStop(){ $('ytBox').replaceChildren(); $('ytPlay').hidden=true; $('ytMsg').textContent=''; if(TV.yt){TV.yt=false;TV.draw()} }
-async function closeTV(back){ if(!TV.open||TV.closing)return; TV.closing=true; ytStop(); if(TV.hist&&back!=='pop'){TV.hist=false;try{history.back()}catch{}} TV.hist=false;
-  if(!$('tv').hidden){const a=tvAnim(false); await Promise.race([a.finished.catch(()=>{}),nap(900)]); $('tv').hidden=true; a.cancel()} TV.open=TV.closing=false; if(!state.ar){view.fov=innerWidth<innerHeight?80:68;view.pitch=0} }
+/* Trình phát YouTube chỉ có MỘT và không bao giờ bị chuyển chỗ trong DOM (chuyển là tải lại video).
+   Đang mở bảng: đè lên khung #ytBox. Thoát ra: nằm dưới canvas, ép phối cảnh vào đúng màn tivi, nhìn qua ô trong suốt. */
+const player=$('tvPlayer'), hole=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.3).rotateY(Math.PI/2),new THREE.MeshBasicMaterial({color:0,opacity:0,blending:THREE.NoBlending}));
+hole.position.set(P+T/2+.14,3.15,-.1); hole.visible=false; hole.userData.hole=true; g1.add(hole);
+const quadCss=(p,W,H)=>{const[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=p,a1=x1-x2,a2=x3-x2,b1=y1-y2,b2=y3-y2,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,den=a1*b2-a2*b1,g=(sx*b2-a2*sy)/den,h=(a1*sy-sx*b1)/den;
+  return`matrix3d(${(x1-x0+g*x1)/W},${(y1-y0+g*y1)/W},0,${g/W},${(x3-x0+h*x3)/H},${(y3-y0+h*y3)/H},0,${h/H},0,0,1,0,${x0},${y0},0,1)`};
+function tvFrame(){ const t=Math.tan((innerWidth<innerHeight?40:34)*rad), d=clamp(1.28/(t*innerWidth/innerHeight),2.1,3.7);
+  view.pos.set(P+T/2+.14+d,EYE,-.1); view.yaw=Math.PI/2; view.pitch=Math.atan2(3.15-EYE,d); view.fov=innerWidth<innerHeight?80:68; untw(view) }
+function tvPlace(){ const on=!!player.firstChild; let tv=on; if(!on){hole.visible=false;return} const s=player.style, el=$('tv');
+  if(TV.open&&!TV.closing&&!el.hidden&&TV.tab==='yt'&&!el.getAnimations().some(a=>a.playState==='running')){ const r=$('ytBox').getBoundingClientRect(),b=$('ytBody').getBoundingClientRect();
+    s.zIndex=7; s.opacity=1; s.width=r.width+'px'; s.height=r.height+'px'; s.transform=`translate(${r.left}px,${r.top}px)`; s.clipPath=`inset(${Math.max(0,b.top-r.top)}px 0 ${Math.max(0,r.bottom-b.bottom)}px 0)`; hole.visible=false; return }
+  s.zIndex=''; s.clipPath=''; /* giữ nguyên cỡ lúc ở trong bảng, đổi cỡ iframe khi đã thoát là trình phát vẽ lệch */ hole.updateWorldMatrix(true,false); cam.updateMatrixWorld();
+  const pts=[[.65,1.15],[.65,-1.15],[-.65,-1.15],[-.65,1.15]].map(([y,z])=>{const v=hole.localToWorld(V(0,y,z)); if(v.clone().applyMatrix4(cam.matrixWorldInverse).z>-cam.near)tv=false; v.project(cam); return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]});
+  hole.visible=tv; s.opacity=tv?1:0; if(tv)s.transform=quadCss(pts,player.offsetWidth,player.offsetHeight) }
+function ytStop(){ player.replaceChildren(); hole.visible=false; $('ytOff').hidden=true; $('ytBox').replaceChildren(); $('ytPlay').hidden=true; $('ytMsg').textContent=''; if(TV.yt){TV.yt=false;TV.draw()} }
+async function closeTV(back){ if(!TV.open||TV.closing)return; TV.closing=true; const watch=TV.yt&&!state.ar&&state.mode==='in'&&state.room===1; if(watch){tvFrame(); await nap(60)} if(TV.hist&&back!=='pop'){TV.hist=false;try{history.back()}catch{}} TV.hist=false;
+  if(!$('tv').hidden){const a=tvAnim(false); await Promise.race([a.finished.catch(()=>{}),nap(900)]); $('tv').hidden=true; a.cancel()} TV.open=TV.closing=false; if(!state.ar&&!watch){view.fov=innerWidth<innerHeight?80:68;view.pitch=0} }
 addEventListener('popstate',()=>{if(TV.open&&TV.hist)closeTV('pop')});
 addEventListener('message',e=>{ if(!TV.frame||e.source!==TV.frame.contentWindow||e.data?.eco!=='state')return; const d=e.data,D=TV.d; TV.live=1; for(const k of['v','ma','mw','mwh','lamp'])if(Number.isFinite(d[k]))D[k]=d[k]; D.source=d.source==='solar'?'solar':'wind'; D.dark=!!d.dark; if(Array.isArray(d.hist))D.hist=d.hist.filter(Number.isFinite).slice(-60); const on=D.lamp>0; if(TV.open&&d.linked&&on!==state.led)setLed(on,true) });
 setInterval(()=>{if(TV.frame)tellTV({})},1000);
 function setLed(on,quiet){ state.led=on; press('led',on); tw(fx,'led',+on,on?1.4:.7,0,t=>t); if(!quiet)tellTV({led:on}) }
 $('tvX').onclick=()=>closeTV();
-function tab(k){ if(k==='mon')ytStop(); TV.tab=k; $('tvMon').hidden=k!=='mon'; $('tvYt').hidden=k!=='yt'; $('tabMon').setAttribute('aria-selected',k==='mon'); $('tabYt').setAttribute('aria-selected',k==='yt') }
+function tab(k){ TV.tab=k; $('tvMon').hidden=k!=='mon'; $('tvYt').hidden=k!=='yt'; $('tabMon').setAttribute('aria-selected',k==='mon'); $('tabYt').setAttribute('aria-selected',k==='yt') }
 $('tabMon').onclick=()=>tab('mon'); $('tabYt').onclick=()=>tab('yt');
 /* Màn video: vài video dựng sẵn, dán thêm link ở ô trên. Sửa danh sách ở đây: [mã video, tên, chữ trên ảnh, màu] */
 const VIDS=[['0e3GPea1Tyg','$456,000 Squid Game In Real Life!','$456,000','#0d7a6b','#c2185b'],['3ryID_SwU5E','$1 vs $100,000,000 House!','$1 vs $100M\nHOUSE','#b7791f','#3b2a1a'],['iogcY_4xGjo','$1 vs $1,000,000 Hotel Room!','$1 vs $1M\nHOTEL','#1d4ed8','#0b1b4d'],['48h57PspBec','$1 vs $1,000,000,000 Yacht!','$1 vs $1B\nYACHT','#0891b2','#083344'],['1WEAJ-DFkHE','$1 vs $500,000 Plane Ticket!','$1 vs $500K\nPLANE','#ea580c','#4a1d06']];
 const ytId=s=>(s.match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/)||s.trim().match(/^([\w-]{11})$/)||[])[1];
 $('ytList').append(...VIDS.map(([id,name,big,a,b])=>{ const el=document.createElement('button'); el.className='vid'; const th=document.createElement('span'); th.className='th'; th.style.background=`linear-gradient(135deg,${a},${b})`; th.style.whiteSpace='pre-line'; th.textContent=big; if(!inClaude){const im=new Image();im.loading='lazy';im.alt='';im.onerror=()=>im.remove();im.src=`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;th.append(im)}
   const inn=document.createElement('span'); inn.className='in'; const av=document.createElement('span'); av.className='av'; av.textContent='M'; const tx=document.createElement('span'),bb=document.createElement('b'),sm=document.createElement('small'); bb.textContent=name; sm.textContent='MrBeast'; tx.append(bb,sm); inn.append(av,tx); el.append(th,inn); el.onclick=()=>ytPlay(id,name); return el }));
-function ytPlay(id,name){ const m=$('ytMsg'),box=$('ytBox'); box.replaceChildren(); $('ytPlay').hidden=false; $('ytName').textContent=name||'Video từ link của bạn'; m.textContent=''; $('ytBody').scrollTop=0; const url='https://www.youtube.com/watch?v='+id;
+function ytPlay(id,name){ ytStop(); const m=$('ytMsg'),box=$('ytBox'); $('ytPlay').hidden=false; $('ytName').textContent=name||'Video từ link của bạn'; m.textContent=''; $('ytBody').scrollTop=0; const url='https://www.youtube.com/watch?v='+id;
   if(inClaude||isFile){ const a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; a.textContent='Xem trên YouTube'; box.append(a); m.textContent=inClaude?'Link Claude không cho phát video ngay tại đây. Bản trên GitHub Pages phát thẳng trên tivi này.':'File mở trực tiếp không phát được video, cần mở bằng link web.'; return }
-  const f=document.createElement('iframe'); f.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`; f.title=name||'Video YouTube'; f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'; f.referrerPolicy='strict-origin-when-cross-origin'; box.append(f); TV.yt=true; TV.draw() }
-$('ytForm').onsubmit=e=>{ e.preventDefault(); const id=ytId($('ytUrl').value); if(id){$('ytUrl').blur();ytPlay(id)}else{ytStop();$('ytPlay').hidden=false;$('ytName').textContent='Link này chưa đúng';$('ytMsg').textContent='Dán link dạng youtu.be hoặc youtube.com/watch.'} };
+  const f=document.createElement('iframe'); f.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`; f.title=name||'Video YouTube'; f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen=true; f.referrerPolicy='strict-origin-when-cross-origin'; player.append(f); $('ytOff').hidden=false; m.textContent='Bấm nút đóng để xem trên tivi trong nhà.'; TV.yt=true; TV.draw() }
+$('ytOff').onclick=ytStop;
+$('ytForm').onsubmit=e=>{ e.preventDefault(); const id=ytId($('ytUrl').value); if(id){$('ytUrl').blur();ytPlay(id)}else{$('ytPlay').hidden=false;$('ytName').textContent='Link này chưa đúng';$('ytMsg').textContent='Dán link dạng youtu.be hoặc youtube.com/watch.'} };

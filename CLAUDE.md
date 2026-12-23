@@ -18,6 +18,7 @@ Trang three.js (r160, tải từ jsDelivr) dựng ngôi nhà mô hình STEAM: b�
 - Máy chính để thử: Vivo X200 Pro nội địa, Android 15, không có Google Play Services nên không có ARCore/WebXR AR. Vì vậy mới có `FloorTracker`.
 - Ngẩng lên thì `tracker.lock` bật: giữ nguyên vị trí, chỉ xoay theo gyro.
 - `requestPermission` của iOS phải gọi ngay trong lúc bấm.
+- YouTube: iframe duy nhất trong `#tvPlayer`, KHÔNG chuyển chỗ trong DOM (sẽ tải lại video). Thoát bảng tivi thì `tvPlace()` ép nó vào màn tivi, nằm dưới canvas trong suốt (`alpha:true` + mesh `hole`).
 - Số liệu trên tivi là giả lập (DEMO). Trang https không gọi được ESP32 chạy http.
 - Trong Claude: không nhúng được YouTube và ảnh thu nhỏ. Các nhánh `inClaude` / `isFile` xử lý chuyện này.
 

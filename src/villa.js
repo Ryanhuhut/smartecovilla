@@ -34,7 +34,7 @@ function wave(m,side,gard=0,house=0,lit=0){
   m.customProgramCacheKey=()=>key; m.needsUpdate=true; return m }
 
 /* đưa toàn bộ bản vẽ vào lớp 1 và gắn sóng */
-{ const seenM=new Set(); for(const root of[house,ground]) root.traverse(o=>{ if(o.isLight||!(o.isMesh||o.isLine||o.isPoints))return; o.layers.set(1); for(const m of[].concat(o.material))if(!seenM.has(m)){seenM.add(m);wave(m,-1,o===ground?1:0)} }); }
+{ const seenM=new Set(); for(const root of[house,ground]) root.traverse(o=>{ if(o.isLight||o.userData.hole||!(o.isMesh||o.isLine||o.isPoints))return; o.layers.set(1); for(const m of[].concat(o.material))if(!seenM.has(m)){seenM.add(m);wave(m,-1,o===ground?1:0)} }); }
 const setLayers=(a,b)=>{cam.layers.disableAll();cam.layers.enable(0);if(a)cam.layers.enable(1);if(b)cam.layers.enable(2)}; setLayers(true,false); ray.layers.enableAll(); sun.layers.enableAll();
 
 /* ---------- nhiễu lặp được để vẽ vân ---------- */
