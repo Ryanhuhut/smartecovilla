@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-source="wind">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Eco-Villa · Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2322C55E'/%3E%3Cg fill='none' stroke='%2306101F' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' transform='translate(4 4)'%3E%3Cpath d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z'/%3E%3Cpath d='M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* ═══ MÀU SẮC: tối (mặc định) và sáng (cho máy chiếu) ═══ */
+:root, [data-theme="dark"] {
+  --bg: #0B1220;
+  --bg-glow: rgba(34, 197, 94, 0.07);
+  --card: #111B2E;
+  --card-2: #16223A;
+  --line: #22324D;
+  --text: #E8EEF8;
+  --muted: #9DB0CB;
+  --green: #22C55E;
+  --green-ink: #4ADE80;
+  --green-soft: rgba(34, 197, 94, 0.14);
+  --solar: #F5B700;
+  --solar-ink: #FACC15;
+  --solar-soft: rgba(245, 183, 0, 0.14);
+  --wind: #38BDF8;
+  --wind-ink: #7DD3FC;
+  --wind-soft: rgba(56, 189, 248, 0.14);
+  --err: #F05252;
+  --on-color: #06101F;
+  --pipe-off: #2A3A56;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+[data-theme="light"] {
+  --bg: #F1F5FA;
+  --bg-glow: rgba(34, 197, 94, 0.10);
+  --card: #FFFFFF;
+  --card-2: #F1F5F9;
+  --line: #D5DEEA;
+  --text: #0F172A;
+  --muted: #475569;
+  --green: #16A34A;
+  --green-ink: #15803D;
+  --green-soft: rgba(22, 163, 74, 0.12);
+  --solar: #F5B700;
+  --solar-ink: #8A6100;
+  --solar-soft: rgba(245, 183, 0, 0.18);
+  --wind: #0EA5E9;
+  --wind-ink: #0369A1;
+  --wind-soft: rgba(14, 165, 233, 0.14);
+  --err: #DC2626;
+  --on-color: #06101F;
+  --pipe-off: #CBD5E1;
+  --shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+}
+/* Màu nhấn theo vị trí công tắc trượt */
+[data-source="solar"] { --acc: var(--solar); --acc-ink: var(--solar-ink); --acc-soft: var(--solar-soft); }
+[data-source="wind"]  { --acc: var(--wind);  --acc-ink: var(--wind-ink);  --acc-soft: var(--wind-soft); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100vh;
+  background: radial-gradient(1200px 600px at 10% -10%, var(--bg-glow), transparent 60%), var(--bg);
+  color: var(--text);
+  font: 400 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  padding: 12px 16px 12px;
+}
+.wrap { max-width: 1680px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.num { font-variant-numeric: tabular-nums; }
+svg.ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+button {
+  font: inherit; font-weight: 600; color: var(--text);
+  min-height: 44px; padding: 8px 16px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--card-2);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  cursor: pointer; transition: background-color .15s, border-color .15s, transform .1s;
+}
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:active:not(:disabled) { transform: scale(.98); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+button:disabled, input:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ═══ HEADER ═══ */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.logo { width: 40px; height: 40px; border-radius: 12px; background: var(--green); color: var(--on-color); display: grid; place-items: center; box-shadow: 0 0 0 6px var(--green-soft); }
+.brand h1 { font-size: clamp(20px, 2.4vw, 24px); font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
+.brand p { color: var(--muted); font-size: 14px; line-height: 1.3; }
+.top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 700; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
+.dot.online { background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); animation: blink 2s infinite; }
+.dot.offline { background: var(--err); box-shadow: 0 0 0 4px rgba(240, 82, 82, .25); }
+.dot.demo { background: var(--muted); box-shadow: 0 0 0 4px rgba(157, 176, 203, .2); }
+@keyframes blink { 50% { opacity: .45; } }
+
+.banner { border-radius: 14px; padding: 12px 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.banner[hidden] { display: none !important; }
+.banner.err { background: var(--err); color: #fff; font-size: 18px; justify-content: center; }
+.banner.demo { background: var(--card); border: 1px dashed var(--muted); color: var(--muted); }
+
+/* ═══ CARD ═══ */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+.card { grid-column: span 12; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.card-t { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.card-t .ic { color: var(--muted); }
+.meta { font-size: 16px; font-weight: 600; color: var(--muted); }
+
+/* ═══ DÒNG NĂNG LƯỢNG ═══ */
+.switch-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.switch-box .meta { line-height: 1.3; }
+.seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); }
+.seg button { border: 0; background: transparent; min-height: 40px; padding: 6px 14px; border-radius: 10px; }
+.seg button[aria-pressed="true"][data-source="solar"] { background: var(--solar); color: var(--on-color); }
+.seg button[aria-pressed="true"][data-source="wind"]  { background: var(--wind);  color: var(--on-color); }
+
+.lanes { display: flex; flex-direction: column; gap: 10px; }
+.lane-label { font-size: 14px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.more { margin-left: auto; min-height: 32px; padding: 4px 12px; font-size: 14px; text-transform: none; letter-spacing: 0; border-radius: 999px; color: var(--text); }
+.more[aria-expanded="true"] span { display: inline-block; transform: rotate(180deg); }
+#lane-out { padding-top: 6px; border-top: 1px dashed var(--line); }
+.c-power .card-h .badge { margin: 0; }
+.c-power .switch-box { flex-direction: column; align-items: stretch; gap: 6px; }
+.c-power .seg { display: grid; grid-template-columns: 1fr 1fr; }
+.hero { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 14px 16px; border-radius: 16px; background: var(--acc-soft); border: 1px solid var(--acc); min-height: 0; }
+.src-line { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); font-weight: 600; }
+.src-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--card); border: 1px solid var(--acc); color: var(--acc-ink); }
+.src-ic .ic { width: 18px; height: 18px; }
+.src-name { color: var(--text); font-weight: 700; }
+.src-line .pipe { --len: 40px; }
+.hero-l { font-weight: 700; color: var(--muted); font-size: clamp(15px, 2vh, 20px); margin-top: 4px; }
+.hero-v { font-size: clamp(48px, min(5.4vw, 12vh), 128px); font-weight: 800; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
+.hero-u { font-size: .4em; font-weight: 700; color: var(--muted); margin-left: 8px; letter-spacing: 0; }
+.hero-f { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+/* Màn hình lớn: nguồn ở trên, con số ở giữa, điện áp × dòng ở dưới */
+.art { flex: 1 1 0; min-height: 0; position: relative; }
+.art svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: calc(100% - 12px); max-height: 230px; width: auto; display: none; overflow: visible; }
+[data-source="wind"] .art-wind, [data-source="solar"] .art-sun { display: block; }
+.art-wind .tower { stroke: var(--muted); stroke-width: 7; stroke-linecap: round; opacity: .6; }
+.art-wind #blades { stroke: var(--text); stroke-width: 11; stroke-linecap: round; }
+.art-wind .hub { fill: var(--acc); stroke: var(--text); stroke-width: 4; }
+.art-sun .rays { stroke: #F5B700; stroke-width: 8; stroke-linecap: round; }
+.art-sun .core { fill: #F5B700; }
+.hero.still .art svg { opacity: .45; filter: grayscale(.7); }
+.art svg { transition: opacity .6s, filter .6s; }
+@media (min-width: 1000px) { .hero { justify-content: flex-start; } }
+@media (max-width: 999px) { .art { flex: 0 0 auto; height: 110px; } }
+.mini { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 6px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+.mini span { font-size: clamp(13px, 1.6vh, 16px); color: var(--muted); font-weight: 600; }
+.mini b { font-size: clamp(18px, 2.8vh, 30px); font-weight: 800; white-space: nowrap; }
+.times { font-size: 20px; font-weight: 700; color: var(--muted); }
+.hero-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.hero-foot .more { margin: 0; }
+.hero-sum { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sum { font-size: 14px; color: var(--text); font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--acc-soft); border: 1px solid var(--acc); }
+.tog { min-height: 26px; padding: 3px; border-radius: 999px; gap: 0; background: var(--card-2); border: 1px solid var(--line); }
+.tog-track { width: 32px; height: 18px; border-radius: 999px; background: var(--pipe-off); position: relative; transition: background-color .2s; flex-shrink: 0; }
+.tog-knob { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.tog[aria-checked="true"] { border-color: var(--wind); background: var(--wind-soft); }
+.tog[aria-checked="true"] .tog-track { background: var(--wind); }
+.tog[aria-checked="true"] .tog-knob { transform: translateX(14px); }
+.lane-label i { font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.lane { display: flex; align-items: stretch; }
+.node { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); position: relative; }
+.node-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--card); border: 1px solid var(--line); color: var(--muted); flex-shrink: 0; }
+.node.acc .node-ic { background: var(--acc-soft); border-color: var(--acc); color: var(--acc-ink); }
+.node.grn .node-ic { background: var(--green-soft); border-color: var(--green); color: var(--green-ink); }
+.node.lit .node-ic { background: var(--solar-soft); border-color: var(--solar); color: var(--solar-ink); box-shadow: 0 0 18px var(--solar-soft); }
+.node-tx { min-width: 0; }
+.node-name { font-weight: 700; line-height: 1.25; }
+.node-val { font-size: clamp(22px, 2.2vw, 28px); font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
+.node-sub { font-size: 15px; color: var(--muted); line-height: 1.3; }
+.badge { display: inline-block; margin-left: 4px; vertical-align: 1px; padding: 1px 8px; border-radius: 999px; font-size: 14px; font-weight: 700; border: 1px solid; white-space: nowrap; }
+.badge.real { color: var(--green-ink); border-color: var(--green); background: var(--green-soft); }
+.badge.est { color: var(--solar-ink); border-color: var(--solar); border-style: dashed; }
+.badge.none { color: var(--muted); border-color: var(--line); }
+
+/* Ống dẫn: ống bo tròn như cũ, bên trong là các "viên nang" điện chạy qua.
+   Viên nang vẽ bằng mask SVG nhỏ, đổi màu theo nguồn, chỉ animate vị trí nên nhẹ. */
+.pipe { --len: 64px; flex: 0 0 var(--len); position: relative; align-self: center; height: 10px; border-radius: 99px; background: var(--pipe-off); overflow: hidden; }
+.pipe::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .3s;
+  background: var(--pc, var(--green));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='10'%3E%3Crect x='3' y='2' width='14' height='6' rx='3'/%3E%3C/svg%3E") 0 0 / 22px 10px repeat-x;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='10'%3E%3Crect x='3' y='2' width='14' height='6' rx='3'/%3E%3C/svg%3E") 0 0 / 22px 10px repeat-x;
+  animation: pill var(--dur, 1.5s) linear infinite; }
+.pipe.on::after { opacity: 1; }
+.pipe.acc { --pc: var(--acc); }
+.pipe.deco.on::after { opacity: .45; }
+@keyframes pill { from { -webkit-mask-position: 0 0; mask-position: 0 0; } to { -webkit-mask-position: 22px 0; mask-position: 22px 0; } }
+/* Ô đang có điện: viền icon "thở" nhẹ */
+.node.live .node-ic, .src-line.live .src-ic { animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: 0 0 0 5px var(--acc-soft); } }
+
+/* ═══ MÔI TRƯỜNG ═══ */
+.env { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 10px; padding: 14px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); transition: background .5s ease, border-color .5s ease, box-shadow .5s ease; position: relative; overflow: hidden; }
+.env-ic { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--card); border: 1px solid var(--line); transition: color .45s ease, background-color .45s ease, border-color .45s ease, box-shadow .45s ease, transform .45s ease; }
+.env-ic svg { width: 32px; height: 32px; transition: transform .5s ease; }
+.env-ic.day { color: var(--solar-ink); border-color: var(--solar); background: var(--solar-soft); box-shadow: 0 0 18px rgba(245, 183, 0, .24); }
+.env-ic.night { color: var(--wind-ink); border-color: var(--wind); background: var(--wind-soft); box-shadow: 0 0 18px rgba(56, 189, 248, .24); }
+.env-ic.day svg { animation: envSpin 18s linear infinite; }
+.env-ic.night svg { animation: envSway 4.2s ease-in-out infinite; }
+.env-row.is-day { border-color: rgba(245, 183, 0, .38); background: radial-gradient(circle at 24px 50%, rgba(245, 183, 0, .14), transparent 62%), var(--card-2); }
+.env-row.is-night { border-color: rgba(56, 189, 248, .38); background: radial-gradient(circle at 24px 50%, rgba(56, 189, 248, .14), transparent 62%), var(--card-2); }
+.env-row.env-flip .env-ic { transform: scale(1.14); }
+@keyframes envSpin { to { transform: rotate(360deg); } }
+@keyframes envSway { 0%, 100% { transform: rotate(-7deg) scale(1); } 50% { transform: rotate(7deg) scale(1.06); } }
+.env-t { font-size: 26px; font-weight: 800; line-height: 1.15; transition: color .35s ease; }
+.env-d { color: var(--muted); font-size: 14px; margin-top: 2px; line-height: 1.35; }
+.env-row { flex: 0 0 auto; flex-direction: row; text-align: left; justify-content: flex-start; align-items: center; gap: 12px; padding: 8px 12px; }
+.env-row .env-ic { width: 44px; height: 44px; }
+.env-row .env-ic svg { width: 24px; height: 24px; }
+.env-row .env-t { font-size: 19px; }
+.env-row .env-d { font-size: 13.5px; }
+.env-src { margin-left: auto; font-size: 13px; align-self: flex-start; white-space: nowrap; }
+
+/* ═══ BIỂU ĐỒ ═══ */
+.chart { position: relative; flex: 1; min-height: 220px; }
+#chart { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.chart-meta { display: inline-flex; align-items: center; gap: 8px; }
+.icon-btn { min-height: 34px; width: 34px; padding: 0; border-radius: 10px; color: var(--muted); }
+.icon-btn:hover:not(:disabled) { color: var(--text); }
+.icon-btn .ic { width: 18px; height: 18px; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.icon-btn.spinning .ic { transform: rotate(-360deg); }
+
+/* ═══ ĐÈN ═══ */
+.lamp-big { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); }
+.bulb { width: clamp(48px, 13vh, 150px); height: clamp(48px, 13vh, 150px); display: grid; place-items: center; flex-shrink: 0; color: var(--muted); transition: color .55s ease, filter .55s ease; }
+.bulb svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.lamp-big { --lamp: 0; }
+.bulb .glass { fill: rgba(245, 183, 0, calc(var(--lamp) * .9)); }
+.bulb .rays { stroke: #F5B700; opacity: var(--lamp); }
+.lamp-big.lit .bulb { color: var(--solar-ink); filter: drop-shadow(0 0 calc(var(--lamp) * 26px) rgba(245, 183, 0, calc(var(--lamp) * .75))); }
+/* Chừa sẵn chỗ cho "100%" để con số không đẩy bóng đèn khi đổi giá trị */
+.lamp-v { min-width: 3.2em; }
+.lamp-l { font-size: 14px; color: var(--muted); font-weight: 600; line-height: 1.2; }
+.lamp-v { font-size: clamp(28px, 6vh, 64px); font-weight: 800; line-height: 1.05; }
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.modes button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--on-color); font-weight: 800; }
+.slider { padding: 6px 14px 0; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); transition: opacity .2s; }
+.slider.locked { opacity: .45; }
+.slider-h { display: flex; justify-content: space-between; font-weight: 700; }
+input[type="range"] { width: 100%; height: 30px; accent-color: var(--green); cursor: pointer; background: transparent; }
+.clap { position: relative; overflow: hidden; min-height: 44px; border: 2px dashed var(--green); }
+.clap-note { font-size: 13px; color: var(--muted); text-align: center; margin-top: -6px; line-height: 1.35; }
+.wave { position: absolute; width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--green); pointer-events: none; transform: translate(-50%, -50%) scale(0); animation: ripple .75s ease-out forwards; }
+@keyframes ripple { 0% { transform: translate(-50%, -50%) scale(.2); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(14); opacity: 0; } }
+
+.foot { color: var(--muted); font-size: 13px; text-align: center; line-height: 1.5; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10; padding: 10px 18px; border-radius: 999px;
+  background: var(--wind); color: var(--on-color); font-weight: 700; box-shadow: var(--shadow); animation: rise .35s ease both; }
+/* ═══ HIỆU ỨNG ═══ */
+.card { animation: rise .55s cubic-bezier(.2,.7,.2,1) both; }
+.c-power { animation-delay: .05s; } .c-chart { animation-delay: .13s; } .c-lamp { animation-delay: .21s; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+.hero { position: relative; overflow: hidden; transition: background-color .5s, border-color .5s, box-shadow .5s; }
+.hero > * { position: relative; }
+.hero::before { content: ""; position: absolute; inset: -40%; pointer-events: none;
+  background: radial-gradient(circle at 35% 45%, var(--acc) 0%, transparent 50%);
+  opacity: calc(var(--glow, 0) * .38); transition: opacity .9s ease; animation: drift 9s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate(10%, 8%) scale(1.08); } }
+.hero.live { box-shadow: 0 0 0 1px var(--acc), 0 10px 40px -12px var(--acc); }
+.hero.live .hero-v { text-shadow: 0 0 28px var(--acc-soft); }
+.seg button { transition: background-color .3s, color .3s; }
+.lamp-big { transition: background .5s, border-color .5s; }
+.lamp-big.lit { border-color: var(--solar); background: radial-gradient(circle at 40% 50%, rgba(245, 183, 0, calc(var(--lamp) * .32)), transparent 68%), var(--card-2); }
+
+/* ═══ BỐ CỤC THEO MÀN HÌNH ═══ */
+@media (min-width: 1000px) {
+  .wrap { min-height: calc(100vh - 24px); }
+  main.grid { flex: 1; grid-template-rows: auto 1fr; }
+  .c-out   { grid-column: 1 / -1; grid-row: 1; }
+  .c-power { grid-column: span 3; grid-row: 2; }
+  .c-chart { grid-column: span 6; grid-row: 2; }
+  .c-lamp  { grid-column: span 3; grid-row: 2; }
+  .c-lamp .env-src { display: none; }
+  .modes button { white-space: nowrap; padding: 8px 6px; }
+}
+@media (min-width: 1000px) and (max-width: 1239px) {
+  .c-power { grid-column: span 4; }
+  .c-chart { grid-column: span 5; }
+  .c-lamp  { grid-column: span 3; }
+  .modes button { padding: 8px 6px; }
+}
+/* Màn hình thấp: ẩn bớt dòng phụ */
+@media (min-width: 1000px) and (max-height: 760px) {
+  .card { gap: 10px; padding: 12px 14px; }
+  .modes button, .clap { min-height: 40px; }
+  .seg button { min-height: 36px; }
+  .foot, .clap-note { display: none; }
+}
+@media (max-width: 999px) and (min-width: 761px) {
+  .c-power, .c-lamp { grid-column: span 6; }
+}
+@media (max-width: 760px) {
+  body { padding: 14px 10px 28px; }
+  #theme-label { display: none; }
+  #btn-theme { padding: 8px 10px; }
+  .pill { font-size: 14px; padding: 6px 12px; }
+  .card { padding: 16px 14px; }
+  /* Điện thoại: 3 ô xếp ngang, icon trên chữ dưới */
+  .node { flex-direction: column; text-align: center; gap: 6px; padding: 10px 6px; }
+  .node-ic { width: 38px; height: 38px; }
+  .node-name { font-size: 14px; }
+  .node-val { font-size: 19px; }
+  .node-sub { display: none; }
+  .badge { font-size: 12px; padding: 0 6px; white-space: normal; line-height: 1.3; }
+  .pipe { --len: 18px; }
+  .lane-label { font-size: 13px; }
+  .lane-label i { display: none; }
+  #lane-out .lane-label i { display: inline; font-size: 13px; }
+  .hero { padding: 12px 14px; }
+  .hero-v { font-size: 52px; }
+  .env-t { font-size: 26px; }
+  .env-ic { width: 60px; height: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .hero::before { animation: none; }
+  .pipe::after, .dot.online, .node.live .node-ic, .src-line.live .src-ic, .env-ic.day svg, .env-ic.night svg { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Bộ icon dùng chung -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+    <symbol id="i-led" viewBox="0 0 24 24"><path d="M8 14V9a4 4 0 0 1 8 0v5"/><path d="M6.5 14h11"/><path d="M10 14v7M14 14v5"/><path d="M4 4l2 2M20 4l-2 2"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v5M15 2v5"/><path d="M6 7h12v3a6 6 0 0 1-12 0Z"/><path d="M12 16v6"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+  <!-- 1. HEADER -->
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><svg class="ic"><use href="#i-leaf"/></svg></div>
+      <div>
+        <h1>Smart Eco-Villa</h1>
+        <p>Mô hình nhà sinh thái · ESP32-S3</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="pill" role="status" aria-live="polite"><span class="dot" id="conn-dot"></span><span id="conn-text">Đang kết nối...</span></div>
+      <button type="button" id="btn-theme" aria-label="Đổi nền sáng hoặc tối"><svg class="ic"><use id="theme-use" href="#i-sun"/></svg><span id="theme-label">Nền sáng</span></button>
+    </div>
+  </header>
+
+  <div class="banner err" id="banner-err" role="alert" hidden>Mất kết nối với ESP32. Đang thử kết nối lại...</div>
+  <div class="banner err" id="banner-ina" role="alert" hidden>Cảm biến INA219 không phản hồi, số đo đang là 0. Kiểm tra dây SDA, SCL, Vcc, Gnd của INA219.</div>
+
+  <main class="grid">
+
+    <!-- 2. ĐIỆN TẠO RA (con số chính) -->
+    <section class="card c-power" aria-labelledby="t-flow">
+      <div class="card-h">
+        <h2 class="card-t" id="t-flow"><svg class="ic"><use href="#i-flow"/></svg>Điện tạo ra</h2>
+        <span class="badge real">đo thật</span>
+      </div>
+      <div class="switch-box">
+        <span class="meta">Công tắc trên mạch đang gạt sang:</span>
+        <div class="seg" role="group" aria-label="Vị trí công tắc trượt">
+          <button type="button" data-source="solar" aria-pressed="false"><svg class="ic"><use href="#i-sun"/></svg>Mặt trời</button>
+          <button type="button" data-source="wind" aria-pressed="true"><svg class="ic"><use href="#i-wind"/></svg>Gió</button>
+        </div>
+      </div>
+      <div class="hero">
+        <div class="src-line">
+          <span class="src-ic"><svg class="ic"><use id="src-use" href="#i-wind"/></svg></span>
+          <span class="src-name" id="src-name">Tua-bin gió</span>
+          <span class="pipe acc" id="pipe-1"></span>
+          <span class="src-to">mạch đo</span>
+        </div>
+        <div class="art" aria-hidden="true">
+          <svg class="art-wind" viewBox="0 0 200 220">
+            <line class="tower" x1="100" y1="98" x2="100" y2="214"/>
+            <g id="blades"><line x1="100" y1="90" x2="100" y2="14"/><line x1="100" y1="90" x2="165.8" y2="128"/><line x1="100" y1="90" x2="34.2" y2="128"/></g>
+            <circle class="hub" cx="100" cy="90" r="10"/>
+          </svg>
+          <svg class="art-sun" viewBox="0 0 200 200">
+            <defs><radialGradient id="sunglow"><stop offset="0" stop-color="#F5B700" stop-opacity=".55"/><stop offset="1" stop-color="#F5B700" stop-opacity="0"/></radialGradient></defs>
+            <circle id="sun-glow" cx="100" cy="100" r="98" fill="url(#sunglow)"/>
+            <g id="sun-rays" class="rays"><line x1="162.0" y1="100.0" x2="184.0" y2="100.0"/><line x1="153.7" y1="131.0" x2="172.7" y2="142.0"/><line x1="131.0" y1="153.7" x2="142.0" y2="172.7"/><line x1="100.0" y1="162.0" x2="100.0" y2="184.0"/><line x1="69.0" y1="153.7" x2="58.0" y2="172.7"/><line x1="46.3" y1="131.0" x2="27.3" y2="142.0"/><line x1="38.0" y1="100.0" x2="16.0" y2="100.0"/><line x1="46.3" y1="69.0" x2="27.3" y2="58.0"/><line x1="69.0" y1="46.3" x2="58.0" y2="27.3"/><line x1="100.0" y1="38.0" x2="100.0" y2="16.0"/><line x1="131.0" y1="46.3" x2="142.0" y2="27.3"/><line x1="153.7" y1="69.0" x2="172.7" y2="58.0"/></g>
+            <circle class="core" cx="100" cy="100" r="44"/>
+          </svg>
+        </div>
+        <div class="hero-l">Công suất đang tạo ra</div>
+        <div class="hero-v num"><span id="led-mw">--</span><span class="hero-u">mW</span></div>
+        <div class="hero-f">
+          <div class="mini"><span>Điện áp</span><b class="num" id="src-v">-- V</b></div>
+          <span class="times" aria-label="nhân">×</span>
+          <div class="mini"><span>Dòng điện</span><b class="num" id="ina-ma">-- mA</b></div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <div class="hero-sum">
+          <span class="sum num" id="mwh-chip">Tích luỹ: -- mWh</span>
+          <button type="button" class="tog" id="btn-autowind" role="switch" aria-checked="true" aria-label="Tự động chuyển sang Gió khi đạt tối thiểu 5 mW">
+            <span class="tog-track" aria-hidden="true"><span class="tog-knob"></span></span>
+          </button>
+        </div>
+        <button type="button" class="more" id="btn-out" aria-expanded="false" aria-controls="lane-out">Đèn nhà lấy điện từ đâu? <span aria-hidden="true">▾</span></button>
+      </div>
+    </section>
+
+    <!-- 3. ĐIỆN RA (ẩn, bấm nút mới hiện) -->
+    <section class="card c-out" id="lane-out" hidden aria-label="Điện ra">
+      <div class="lane-label">Điện ra <i>· đèn nhà dùng điện USB, không lấy từ pin mặt trời hay gió; phần này không đo, ống dẫn chỉ minh hoạ</i></div>
+      <div class="lane">
+        <div class="node grn">
+          <div class="node-ic"><svg class="ic"><use href="#i-plug"/></svg></div>
+          <div class="node-tx"><div class="node-name">USB 5V</div><div class="node-sub">máy tính hoặc sạc</div></div>
+        </div>
+        <div class="pipe deco" id="pipe-3"></div>
+        <div class="node">
+          <div class="node-ic"><svg class="ic"><use href="#i-cpu"/></svg></div>
+          <div class="node-tx"><div class="node-name">ESP32-S3 <span class="badge none">không đo</span></div><div class="node-sub">bộ điều khiển</div></div>
+        </div>
+        <div class="pipe deco" id="pipe-4"></div>
+        <div class="node" id="node-lamp">
+          <div class="node-ic"><svg class="ic"><use href="#i-bulb"/></svg></div>
+          <div class="node-tx"><div class="node-name">Đèn nhà <span class="badge est" id="lamp-badge">ước tính</span></div><div class="node-val num" id="lamp-est">--</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BIỂU ĐỒ -->
+    <section class="card c-chart" aria-labelledby="t-chart">
+      <div class="card-h">
+        <h2 class="card-t" id="t-chart"><svg class="ic"><use href="#i-chart"/></svg>Công suất điện tạo ra · 60 giây</h2>
+        <div class="chart-meta">
+          <span class="meta num" id="chart-max">Lớn nhất: -- mW</span>
+          <button type="button" class="icon-btn" id="btn-chart-reset" aria-label="Đặt lại biểu đồ" title="Đặt lại biểu đồ"><svg class="ic"><use href="#i-reset"/></svg></button>
+        </div>
+      </div>
+      <div class="chart"><canvas id="chart" role="img" aria-label="Biểu đồ công suất điện vào, đơn vị mW, 60 giây gần nhất"></canvas></div>
+    </section>
+
+
+
+    <!-- 6. ĐÈN NHÀ -->
+    <section class="card c-lamp" aria-labelledby="t-lamp">
+      <div class="card-h">
+        <h2 class="card-t" id="t-lamp"><svg class="ic"><use href="#i-bulb"/></svg>Đèn nhà</h2>
+        <span class="meta">GPIO5 · PWM</span>
+      </div>
+      <div class="env env-row" id="env-box">
+        <div class="env-ic" id="env-ic"><svg class="ic"><use id="env-use" href="#i-sun"/></svg></div>
+        <div><div class="env-t" id="env-t">--</div><p class="env-d" id="env-d">Đang chờ dữ liệu từ ESP32...</p></div>
+        <span class="meta env-src">cảm biến LM393</span>
+      </div>
+      <div class="lamp-big">
+        <div class="bulb" id="bulb"><svg viewBox="-6 -7 36 36" aria-hidden="true">
+          <g class="rays"><path d="M12 -5v2.5M3.5 -1.5l1.8 1.8M20.5 -1.5l-1.8 1.8M-1.5 8h2.5M23 8h2.5"/></g>
+          <path class="glass" d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5Z"/>
+          <path d="M9 18h6M10 22h4"/>
+        </svg></div>
+        <div><div class="lamp-l">Độ sáng thực tế</div><div class="lamp-v num" id="v-lamp">--</div></div>
+      </div>
+      <div class="modes" role="group" aria-label="Chế độ đèn">
+        <button type="button" data-mode="auto" aria-pressed="false">Tự động</button>
+        <button type="button" data-mode="on" aria-pressed="false">Bật</button>
+        <button type="button" data-mode="off" aria-pressed="false">Tắt</button>
+      </div>
+      <div class="slider" id="slider-box">
+        <div class="slider-h"><label for="slider">Độ sáng cài đặt (PWM)</label><span class="num" id="v-level">--%</span></div>
+        <input type="range" id="slider" min="0" max="100" step="1" value="80">
+      </div>
+      <button type="button" class="clap" id="btn-clap">👏 Vỗ tay (minh hoạ)</button>
+      <p class="clap-note">Minh hoạ: bấm nút thay cho tiếng vỗ tay, mô hình chưa có micro.</p>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden>Công suất đạt ≥ 5 mW nên đã tự chuyển sang Gió</div>
+  <p class="foot" id="foot">Điện vào: đo thật bằng INA219 trên tải 220Ω + LED đỏ. Đèn nhà: ước tính = dòng đo bằng đồng hồ khi sáng 100% × 5 V × độ sáng.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ═══ CẤU HÌNH ═══ */
+  // Dòng của đèn nhà khi sáng 100%, đo bằng đồng hồ (thang DC mA). Chưa đo thì để null.
+  var LAMP_FULL_MA = null;
+  var LAMP_VOLT = 5;
+
+  var POLL_MS = 1000, TIMEOUT_MS = 2000, THROTTLE_MS = 300, MAX_POINTS = 60;
+
+  var S = {
+    theme: "dark", source: "wind", autoWindOn: true,
+    isDemo: false, hasData: false, everConnected: false, offline: false,
+    fails: 0, lastOk: 0, lastControl: 0,
+    v: 0, ma: 0, mw: 0, mwh: 0, dark: false,
+    mode: "auto", level: 80, lamp: 0, inaOk: true,
+    history: []
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function store(k, d) { try { var v = localStorage.getItem(k); return v !== null ? v : d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+  function fmt(n, d) { n = Number(n); return isFinite(n) ? n.toFixed(d).replace(".", ",") : "--"; }
+  // Công suất nhỏ vẫn hiện được: dưới 10 mW lấy 2 số lẻ, dưới 100 mW lấy 1 số lẻ.
+  function fmtMw(n) { var a = Math.abs(n); return fmt(n, a < 10 ? 2 : a < 100 ? 1 : 0); }
+
+  var REDUCE = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var tweens = {};
+  function pct(n) { return String(Math.round(n)); }
+  // Con số lướt từ giá trị cũ sang mới trong ~0,6 s (không nhảy cụt)
+  function tweenNum(id, to, f, suf) {
+    var t = tweens[id];
+    if (!t) { // lần đầu: hiện ngay giá trị, không chạy
+      t = tweens[id] = { cur: to, to: to, el: $(id) };
+      t.el.textContent = f(to) + (suf || "");
+      return;
+    }
+    t.from = t.cur; t.to = to; t.f = f; t.suf = suf || ""; t.start = performance.now();
+    if (REDUCE) { t.cur = to; t.el.textContent = f(to) + t.suf; }
+  }
+  var lampBox = null;
+  function syncLamp() {
+    var t = tweens["v-lamp"]; if (!t) return;
+    lampBox = lampBox || document.querySelector(".lamp-big");
+    lampBox.style.setProperty("--lamp", (t.cur / 100).toFixed(3));
+    lampBox.classList.toggle("lit", t.cur > 0.5);
+  }
+  function stepTweens(now) {
+    for (var id in tweens) {
+      var t = tweens[id];
+      if (t.cur === t.to) continue;
+      var dur = id === "v-lamp" ? 800 : 600;
+      var p = Math.min(1, (now - t.start) / dur), e = 1 - Math.pow(1 - p, 3);
+      t.cur = p >= 1 ? t.to : t.from + (t.to - t.from) * e;
+      t.el.textContent = t.f(t.cur) + t.suf;
+    }
+  }
+
+  var modeBtns = document.querySelectorAll(".modes button");
+  var srcBtns = document.querySelectorAll(".seg button");
+
+  /* ═══ THEME VÀ NGUỒN ═══ */
+  function applyTheme(t) {
+    S.theme = t === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", S.theme);
+    $("theme-use").setAttribute("href", S.theme === "dark" ? "#i-sun" : "#i-moon");
+    $("theme-label").textContent = S.theme === "dark" ? "Nền sáng" : "Nền tối";
+    save("ecovilla_theme", S.theme);
+    drawChart();
+  }
+
+  function applySource(src) {
+    S.source = src === "solar" ? "solar" : "wind";
+    document.documentElement.setAttribute("data-source", S.source);
+    for (var i = 0; i < srcBtns.length; i++) {
+      srcBtns[i].setAttribute("aria-pressed", String(srcBtns[i].getAttribute("data-source") === S.source));
+    }
+    var solar = S.source === "solar";
+    $("src-use").setAttribute("href", solar ? "#i-sun" : "#i-wind");
+    $("src-name").textContent = solar ? "Pin mặt trời" : "Tua-bin gió";
+    save("ecovilla_source", S.source);
+    drawChart();
+  }
+
+  /* ═══ ĐỘNG ỐNG DẪN ═══ */
+  function setPipe(id, on, mw) {
+    var p = $(id);
+    if (!p) return;
+    p.classList.toggle("on", !!on);
+    if (on) {
+      // Công suất càng lớn, dòng chảy càng nhanh (4 mức để không giật)
+      var lvl = mw >= 50 ? 0.6 : mw >= 10 ? 0.9 : mw >= 1 ? 1.4 : 2.2;
+      p.style.setProperty("--dur", lvl + "s");
+    }
+  }
+
+  /* ═══ VẼ GIAO DIỆN ═══ */
+  function calcLamp(mode, level, dark) {
+    if (mode === "off") return 0;
+    if (mode === "on") return level;
+    return dark ? level : 0;
+  }
+
+  function render() {
+    var dot = $("conn-dot");
+    dot.className = "dot";
+    if (S.isDemo) { dot.classList.add("demo"); $("conn-text").textContent = "DEMO · số liệu giả lập"; }
+    else if (S.offline) { dot.classList.add("offline"); $("conn-text").textContent = "Mất kết nối"; }
+    else if (S.hasData) { dot.classList.add("online"); $("conn-text").textContent = "Đang nhận dữ liệu"; }
+    else { $("conn-text").textContent = "Đang kết nối..."; }
+    $("banner-err").hidden = S.isDemo || !S.offline;
+    $("banner-ina").hidden = S.isDemo || S.offline || !S.hasData || S.inaOk;
+    
+    var lock = !S.isDemo && S.offline;
+    for (var i = 0; i < modeBtns.length; i++) {
+      modeBtns[i].disabled = lock;
+      modeBtns[i].setAttribute("aria-pressed", String(S.hasData && modeBtns[i].getAttribute("data-mode") === S.mode));
+    }
+    $("btn-clap").disabled = lock;
+    var lockSlider = lock || S.mode === "off";
+    $("slider").disabled = lockSlider;
+    $("slider-box").classList.toggle("locked", lockSlider);
+
+    if (!S.hasData) {
+      tweens = {};
+      $("src-v").textContent = "-- V"; $("ina-ma").textContent = "-- mA"; $("led-mw").textContent = "--";
+      $("mwh-chip").textContent = "Tích luỹ: -- mWh";
+      $("lamp-est").textContent = "--"; $("v-lamp").textContent = "--"; $("v-level").textContent = "--%";
+      $("env-t").textContent = "--"; $("env-d").textContent = "Đang chờ dữ liệu từ ESP32...";
+      ["pipe-1", "pipe-2", "pipe-3", "pipe-4"].forEach(function (id) { setPipe(id, false); });
+      drawChart();
+      return;
+    }
+
+    // Dòng âm rất nhỏ (|I| < 1 mA) là nhiễu, hiện 0
+    var ma = (S.ma < 0 && Math.abs(S.ma) < 1) ? 0 : S.ma;
+    var mw = Math.max(0, S.mw);
+
+    tweenNum("src-v", S.v, function (n) { return fmt(n, 2); }, " V");
+    tweenNum("ina-ma", ma, function (n) { return fmt(n, n < 10 ? 2 : 1); }, " mA");
+    tweenNum("led-mw", mw, fmtMw);
+    $("mwh-chip").textContent = "Tích luỹ: " + fmt(S.mwh, S.mwh < 10 ? 3 : 2) + " mWh";
+    // Khung công suất sáng theo độ mạnh của điện
+    var hero = document.querySelector(".hero");
+    var glow = srcLevel(mw);
+    hero.style.setProperty("--glow", glow.toFixed(2));
+    hero.classList.toggle("live", mw > 0.01 && !S.offline);
+    hero.classList.toggle("still", !(mw > 0.01) || S.offline);
+
+    var flowing = !S.offline && ma > 0.05;
+    setPipe("pipe-1", flowing, mw);
+    var accNodes = document.querySelectorAll(".src-line");
+    for (var q = 0; q < accNodes.length; q++) accNodes[q].classList.toggle("live", flowing);
+    setPipe("pipe-2", flowing, mw);
+
+    // Môi trường
+    var envBox = $("env-box");
+    var envIc = $("env-ic");
+    envIc.className = "env-ic " + (S.dark ? "night" : "day");
+    if (envBox) {
+      envBox.classList.toggle("is-day", !S.dark);
+      envBox.classList.toggle("is-night", !!S.dark);
+      if (lastDark !== null && lastDark !== S.dark) {
+        envBox.classList.remove("env-flip");
+        void envBox.offsetWidth;
+        envBox.classList.add("env-flip");
+        clearTimeout(envFlipTimer);
+        envFlipTimer = setTimeout(function () { envBox.classList.remove("env-flip"); }, 450);
+      }
+      lastDark = S.dark;
+    }
+    $("env-use").setAttribute("href", S.dark ? "#i-moon" : "#i-sun");
+    $("env-t").textContent = S.dark ? "Trời tối" : "Trời sáng";
+    $("env-d").textContent = S.dark
+      ? "Tự động: đèn nhà bật."
+      : "Tự động: đèn tắt, tiết kiệm điện.";
+
+    // Đèn
+    var lvl = clamp(Math.round(S.level), 0, 100);
+    var lmp = clamp(Math.round(S.lamp), 0, 100);
+    if (document.activeElement !== $("slider")) $("slider").value = String(lvl);
+    $("v-level").textContent = lvl + "%";
+    tweenNum("v-lamp", lmp, pct, "%");
+    if (!tweens["v-lamp"]) {
+      var lb = document.querySelector(".lamp-big"); if (lb) lb.classList.toggle("lit", lmp > 0);
+    }
+
+    $("node-lamp").classList.toggle("lit", lmp > 0);
+
+    // Ước tính công suất đèn nhà (chỉ khi đã đo dòng bằng đồng hồ)
+    if (typeof LAMP_FULL_MA === "number" && LAMP_FULL_MA > 0) {
+      var est = LAMP_FULL_MA * LAMP_VOLT * lmp / 100;
+      $("lamp-est").textContent = "≈ " + fmtMw(est) + " mW";
+      $("lamp-badge").textContent = "ước tính";
+    } else {
+      $("lamp-est").textContent = lmp > 0 ? "Đang sáng " + lmp + "%" : "Đang tắt";
+      $("lamp-badge").textContent = "chưa đo công suất";
+    }
+    var link = !S.offline;
+    setPipe("pipe-3", link, 0.5);
+    setPipe("pipe-4", link && lmp > 0, lmp);
+
+    drawChart();
+  }
+
+  /* ═══ BIỂU ĐỒ CANVAS ═══ */
+  var lastDark = null, envFlipTimer = null;
+  var lastPush = 0, pushGap = POLL_MS, dispMax = 0, lastMaxTxt = "", resetAnim = null;
+  function ptVal(p) { return typeof p === "number" ? p : (p && typeof p.v === "number" ? p.v : 0); }
+  function ptSrc(p) { return (p && (p.s === "solar" || p.s === "wind")) ? p.s : S.source; }
+  function loadHistory() {
+    try {
+      var raw = JSON.parse(store("ecovilla_history", "[]"));
+      if (!Array.isArray(raw)) return;
+      S.history = raw.slice(-MAX_POINTS).map(function (p) {
+        return { v: Math.max(0, Number(ptVal(p)) || 0), s: ptSrc(p) };
+      });
+    } catch (e) { S.history = []; }
+  }
+  function saveHistory() { save("ecovilla_history", JSON.stringify(S.history)); }
+  function pushHistory(v) {
+    if (resetAnim) return;
+    var now = performance.now();
+    if (lastPush) pushGap = clamp(now - lastPush, 300, 3000);
+    lastPush = now;
+    S.history.push({ v: Math.max(0, Number(v) || 0), s: S.source });
+    while (S.history.length > MAX_POINTS) S.history.shift();
+    saveHistory();
+  }
+
+  function niceMax(v) {
+    if (!(v > 0)) return 1;
+    var e = Math.pow(10, Math.floor(Math.log10(v)));
+    var f = v / e;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e;
+  }
+
+  function drawChart() {
+    var cv = $("chart");
+    if (!cv) return;
+    var box = cv.parentElement.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.max(240, Math.floor(box.width)), h = Math.max(180, Math.floor(box.height));
+    if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var cs = getComputedStyle(document.documentElement);
+    var cText = cs.getPropertyValue("--muted").trim();
+    var cGrid = cs.getPropertyValue("--line").trim();
+    var cSolar = cs.getPropertyValue("--solar").trim() || "#F5B700";
+    var cWind = cs.getPropertyValue("--wind").trim() || "#38BDF8";
+    var cLine = cs.getPropertyValue("--acc").trim() || cWind;
+
+    var pts = S.history, max = 0, now = performance.now();
+    for (var i = 0; i < pts.length; i++) { var pv = ptVal(pts[i]); if (pv > max) max = pv; }
+    var maxTxt = (pts.length && !resetAnim) ? "Lớn nhất: " + fmtMw(max) + " mW" : "Lớn nhất: -- mW";
+    if (maxTxt !== lastMaxTxt) { $("chart-max").textContent = maxTxt; lastMaxTxt = maxTxt; }
+
+    // Trục Y co giãn từ từ thay vì nhảy
+    var yTarget = niceMax((resetAnim ? resetAnim.max : max) * 1.1);
+    dispMax = (!dispMax || REDUCE) ? yTarget : dispMax + (yTarget - dispMax) * 0.12;
+    if (Math.abs(dispMax - yTarget) < yTarget * 0.02) dispMax = yTarget;
+    var yMax = dispMax;
+    var step = yTarget / 4;
+    var dec = step < 0.1 ? 3 : step < 1 ? 2 : step < 10 && step % 1 ? 1 : 0;
+    var padL = 54, padR = 12, padT = 12, padB = 30;
+    var pw = w - padL - padR, ph = h - padT - padB;
+
+    ctx.font = '600 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    ctx.lineWidth = 1;
+    for (var s = 0; s <= 4; s++) {
+      var y = padT + ph - (s / 4) * ph;
+      ctx.strokeStyle = cGrid; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+      ctx.fillStyle = cText; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(fmt((s / 4) * yMax, dec), padL - 8, y);
+    }
+    var ticks = [[60, "-60 s"], [30, "-30 s"], [0, "bây giờ"]];
+    ctx.textBaseline = "top";
+    for (var t = 0; t < ticks.length; t++) {
+      var x = padL + ((60 - ticks[t][0]) / 60) * pw;
+      ctx.textAlign = t === 0 ? "left" : t === 2 ? "right" : "center";
+      ctx.fillStyle = cText; ctx.fillText(ticks[t][1], x, padT + ph + 8);
+    }
+
+    var base = padT + ph;
+    var X = function (idx) { return padL + (idx / (MAX_POINTS - 1)) * pw; };
+    var Y = function (v, ym) { return padT + ph - (Math.min(v, ym) / ym) * ph; };
+
+    if (resetAnim) {
+      var rp = Math.min(1, (now - resetAnim.start) / resetAnim.dur);
+      var dropEase = rp * rp * (3 - 2 * rp);
+      var alpha = 1 - rp * 0.9;
+      var rPts = resetAnim.pts, rn = rPts.length, rFrac = resetAnim.frac, rYm = resetAnim.yMax;
+      if (rp >= 1 || !rn) {
+        resetAnim = null; dispMax = 0;
+      } else {
+        var rxy = [];
+        for (var rk = 0; rk < rn - 1; rk++) {
+          var oy = Y(ptVal(rPts[rk]), rYm);
+          rxy.push({ x: X(MAX_POINTS - 1 - rFrac - (rn - 2 - rk)), y: oy + (base - oy) * dropEase, src: ptSrc(rPts[rk]) });
+        }
+        var oLast = Y(ptVal(rPts[rn - 1]), rYm);
+        rxy.push({ x: X(MAX_POINTS - 1), y: oLast + (base - oLast) * dropEase, src: ptSrc(rPts[rn - 1]) });
+
+        ctx.save();
+        ctx.beginPath(); ctx.rect(padL, 0, pw + padR, h); ctx.clip();
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.lineCap = "round";
+        for (var rq = 1; rq < rxy.length; rq++) {
+          ctx.beginPath();
+          ctx.moveTo(rxy[rq - 1].x, rxy[rq - 1].y);
+          ctx.lineTo(rxy[rq].x, rxy[rq].y);
+          ctx.strokeStyle = rxy[rq].src === "solar" ? cSolar : cWind;
+          ctx.stroke();
+        }
+        for (var rd = 0; rd < rxy.length; rd++) {
+          ctx.beginPath();
+          ctx.arc(rxy[rd].x, rxy[rd].y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = rxy[rd].src === "solar" ? cSolar : cWind;
+          ctx.fill();
+        }
+        ctx.restore();
+        return;
+      }
+    }
+
+    if (!pts.length) return;
+
+    // Đường trôi liên tục: đầu mút nội suy giữa 2 điểm cuối, các điểm cũ dịch dần sang trái
+    var n = pts.length;
+    var frac = (REDUCE || n < 2 || !lastPush) ? 1 : clamp((now - lastPush) / pushGap, 0, 1);
+    var xy = [];
+    for (var k = 0; k < n - 1; k++) xy.push({ x: X(MAX_POINTS - 1 - frac - (n - 2 - k)), y: Y(ptVal(pts[k]), yMax), src: ptSrc(pts[k]) });
+    var rise = 1 - Math.pow(1 - frac, 3); // đầu mút đi lên/xuống nhanh rồi chậm dần, không hiện cục
+    var vPrev = n < 2 ? ptVal(pts[0]) : ptVal(pts[n - 2]);
+    var vCurr = ptVal(pts[n - 1]);
+    var head = n < 2 ? vCurr : vPrev + (vCurr - vPrev) * rise;
+    xy.push({ x: X(MAX_POINTS - 1), y: Y(head, yMax), src: ptSrc(pts[n - 1]) });
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(padL, 0, pw + padR, h); ctx.clip();
+    function curve() { // đường thẳng nối điểm: giữ đỉnh nhọn
+      ctx.moveTo(xy[0].x, xy[0].y);
+      for (var q = 1; q < xy.length; q++) ctx.lineTo(xy[q].x, xy[q].y);
+    }
+    var g = ctx.createLinearGradient(0, padT, 0, base);
+    g.addColorStop(0, hexA(cLine, 0.34)); g.addColorStop(1, hexA(cLine, 0));
+    ctx.beginPath(); curve();
+    ctx.lineTo(xy[xy.length - 1].x, base); ctx.lineTo(xy[0].x, base); ctx.closePath();
+    ctx.fillStyle = g; ctx.fill();
+
+    ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.lineCap = "round";
+    for (var q = 1; q < xy.length; q++) {
+      var segCol = xy[q].src === "solar" ? cSolar : cWind;
+      ctx.beginPath();
+      ctx.moveTo(xy[q - 1].x, xy[q - 1].y);
+      ctx.lineTo(xy[q].x, xy[q].y);
+      ctx.strokeStyle = segCol;
+      ctx.shadowColor = hexA(segCol, 0.45); ctx.shadowBlur = 6;
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+
+    var last = xy[xy.length - 1];
+    var headCol = last.src === "solar" ? cSolar : cWind;
+    var pulse = REDUCE ? 0 : (Math.sin(now / 280) + 1) / 2;
+    ctx.beginPath(); ctx.arc(last.x - 2, last.y, 9 + pulse * 5, 0, Math.PI * 2); ctx.fillStyle = hexA(headCol, 0.18 * (1 - pulse * 0.5)); ctx.fill();
+    ctx.beginPath(); ctx.arc(last.x - 2, last.y, 5, 0, Math.PI * 2); ctx.fillStyle = headCol; ctx.fill();
+    ctx.restore();
+  }
+
+  // Mức 0..1 theo dải thực tế: mặt trời tối đa ~1 mW, gió tối đa ~160 mW (máy sấy)
+  function srcLevel(mw) {
+    if (!(mw > 0.005)) return 0;
+    return S.source === "solar" ? clamp(Math.sqrt(mw / 1), 0.15, 1) : clamp(Math.sqrt(mw / 160), 0.12, 1);
+  }
+  // Cối xay gió quay theo công suất (có quán tính), mặt trời sáng theo công suất
+  var bladeAngle = 0, bladeSpeed = 0, rayAngle = 0, sunLevel = 0;
+  var bladesEl = document.getElementById("blades"), raysEl = document.getElementById("sun-rays"), glowEl = document.getElementById("sun-glow");
+  function stepArt(dt) {
+    var mw = S.hasData && !S.offline ? Math.max(0, S.mw) : 0;
+    var lvl = srcLevel(mw);
+    var target = lvl > 0 ? 25 + lvl * 215 : 0;   // độ/giây, tối đa ~0,67 vòng/giây: vẫn nhìn rõ cánh, không bị "nhoè"
+    bladeSpeed += (target - bladeSpeed) * Math.min(1, dt * 1.6);
+    bladeAngle = (bladeAngle + bladeSpeed * dt) % 360;
+    bladesEl.setAttribute("transform", "rotate(" + bladeAngle.toFixed(1) + " 100 90)");
+    sunLevel += (lvl - sunLevel) * Math.min(1, dt * 2);
+    var over = S.source === "solar" && mw > 1;  // vượt 1 mW: mặt trời rực và quay nhanh hơn
+    rayAngle = (rayAngle + (4 + sunLevel * 14 + (over ? 22 : 0)) * dt) % 360;
+    var sc = 0.85 + sunLevel * 0.2;
+    raysEl.setAttribute("transform", "rotate(" + rayAngle.toFixed(1) + " 100 100) translate(100 100) scale(" + sc.toFixed(3) + ") translate(-100 -100)");
+    glowEl.setAttribute("opacity", (0.25 + sunLevel * 0.75).toFixed(2));
+  }
+
+  // Vòng vẽ ~30 khung/giây, tự dừng khi tab bị ẩn
+  var lastFrame = 0;
+  var lastArt = 0;
+  function frame(now) {
+    if (!document.hidden) {
+      var dt = lastArt ? Math.min(0.1, (now - lastArt) / 1000) : 0.016;
+      lastArt = now;
+      if (!REDUCE) stepArt(dt);
+      if (now - lastFrame > 32) {
+        lastFrame = now;
+        stepTweens(now);
+        syncLamp();
+        if (S.hasData || resetAnim) drawChart();
+      }
+    } else { lastArt = 0; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function hexA(hex, a) {
+    var m = /^#([0-9a-f]{6})$/i.exec(hex);
+    if (!m) return "rgba(56,189,248," + a + ")";
+    var n = parseInt(m[1], 16);
+    return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  }
+
+  function applyAutoWind(on) {
+    S.autoWindOn = !!on;
+    if (!S.autoWindOn) overCount = 0;
+    var b = $("btn-autowind");
+    if (b) b.setAttribute("aria-checked", String(S.autoWindOn));
+    save("ecovilla_autowind", S.autoWindOn ? "1" : "0");
+  }
+
+  // Chỉ gió mới tạo được >= 5 mW, nên tự chuyển nút sang Gió khi bật công tắc (không tự chuyển ngược về Mặt trời)
+  var overCount = 0, toastTimer = null;
+  function autoWind(mw) {
+    if (!S.autoWindOn || S.source !== "solar") { overCount = 0; return; }
+    overCount = mw >= 5 ? overCount + 1 : 0;
+    if (overCount >= 2) {
+      overCount = 0;
+      applySource("wind");
+      var t = $("toast"); t.hidden = false;
+      clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 4000);
+    }
+  }
+
+  /* ═══ DEMO: mở bằng file://, thêm ?demo=1, hoặc 3 lần đầu không kết nối được ═══ */
+  var demoTimer = null, realTimer = null, tick = 0;
+
+  /* Cầu nối với ngôi nhà 3D: chỉ chạy khi trang này nằm trong tivi của mô hình */
+  var EMBED = window.parent !== window, HOST = null, linked = false;
+  function tellHouse() {
+    if (!EMBED) return;
+    window.parent.postMessage({ eco: "state", linked: linked, v: S.v, ma: S.ma, mw: S.mw, mwh: S.mwh, lamp: S.lamp, mode: S.mode, source: S.source, dark: S.dark, hist: S.history.map(ptVal) }, "*");
+  }
+  if (EMBED) window.addEventListener("message", function (e) {
+    if (e.source !== window.parent || !e.data || e.data.eco !== "house") return;
+    HOST = e.data;
+    if (typeof HOST.led === "boolean") linked = true;
+    if (typeof HOST.led === "boolean" && HOST.led !== (S.lamp > 0)) sendLamp(HOST.led ? "on" : "off", S.level || 80);
+    if (S.isDemo && S.dark !== !!HOST.dark) { S.dark = !!HOST.dark; S.lamp = calcLamp(S.mode, S.level, S.dark); render(); }
+    tellHouse();
+  });
+
+  function stepDemo() {
+    tick++;
+    if (HOST) S.dark = !!HOST.dark; else if (tick % 15 === 0) S.dark = !S.dark;
+    var v, ma;
+    if (S.source === "solar") { v = 1.70 + Math.random() * 0.30; ma = 0.20 + Math.random() * 0.30; }
+    else { v = 4.70 + Math.random() * 1.30; ma = (12.0 + Math.random() * 6.0) * (HOST && HOST.gust ? HOST.gust : 1); }
+    S.v = v; S.ma = ma; S.mw = v * ma;
+    S.mwh += S.mw / 3600;
+    S.lamp = calcLamp(S.mode, S.level, S.dark);
+    S.hasData = true;
+    pushHistory(S.mw);
+    render();
+    tellHouse();
+  }
+
+  function startDemo() {
+    if (S.isDemo) return;
+    if (realTimer !== null) { clearInterval(realTimer); realTimer = null; }
+    S.isDemo = true; S.offline = false;
+    S.mwh = 0; S.dark = false; S.mode = "auto"; S.level = 80;
+    stepDemo();
+    demoTimer = setInterval(stepDemo, POLL_MS);
+  }
+
+  /* ═══ API ESP32 (timeout 2 s, không chồng request) ═══ */
+  var fetching = false;
+  function fetchT(url, opts, ms) {
+    var c = new AbortController(), id = setTimeout(function () { c.abort(); }, ms);
+    opts = opts || {}; opts.signal = c.signal;
+    return fetch(url, opts).finally(function () { clearTimeout(id); });
+  }
+
+  function poll() {
+    if (S.isDemo || fetching) return;
+    fetching = true;
+    fetchT("/api/status", { method: "GET", cache: "no-store" }, TIMEOUT_MS)
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) {
+        if (S.isDemo) return;
+        S.everConnected = true; S.fails = 0; S.lastOk = Date.now(); S.offline = false;
+        S.v = Number(d.v) || 0; S.ma = Number(d.ma) || 0; S.mw = Number(d.mw) || 0; S.mwh = Number(d.mwh) || 0;
+        S.dark = Boolean(d.dark);
+        S.inaOk = d.ina_ok !== false; // firmware cũ không gửi trường này thì coi như OK
+        if (Date.now() - S.lastControl > 900) {
+          if (d.mode === "auto" || d.mode === "on" || d.mode === "off") S.mode = d.mode;
+          if (typeof d.level === "number") S.level = clamp(Math.round(d.level), 0, 100);
+          if (typeof d.lamp === "number") S.lamp = clamp(Math.round(d.lamp), 0, 100);
+        }
+        S.hasData = true;
+        autoWind(S.mw);
+        pushHistory(S.mw);
+        render();
+      })
+      .catch(function () {
+        if (S.isDemo) return;
+        S.fails++;
+        if (!S.everConnected && S.fails >= 3) { startDemo(); return; }
+        if (S.everConnected && (S.fails >= 3 || Date.now() - S.lastOk > 3000)) { S.offline = true; render(); }
+      })
+      .finally(function () { fetching = false; });
+  }
+
+  function sendLamp(mode, level) {
+    mode = (mode === "auto" || mode === "on" || mode === "off") ? mode : S.mode;
+    level = clamp(Math.round(Number(level)), 0, 100);
+    S.mode = mode; S.level = level;
+    S.lamp = calcLamp(mode, level, S.dark);
+    S.lastControl = Date.now();
+    render();
+    tellHouse();
+    if (S.isDemo) return;
+    fetchT("/api/lamp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: mode, level: level })
+    }, TIMEOUT_MS).catch(function () {});
+  }
+
+  /* ═══ SỰ KIỆN ═══ */
+  $("btn-theme").addEventListener("click", function () { applyTheme(S.theme === "dark" ? "light" : "dark"); });
+  for (var i = 0; i < srcBtns.length; i++) {
+    srcBtns[i].addEventListener("click", function (e) {
+      var s = e.currentTarget.getAttribute("data-source");
+      if (s !== S.source) applySource(s);
+    });
+  }
+
+  $("btn-chart-reset").addEventListener("click", function () {
+    var b = $("btn-chart-reset");
+    b.classList.remove("spinning");
+    void b.offsetWidth;
+    b.classList.add("spinning");
+    setTimeout(function () { b.classList.remove("spinning"); }, 550);
+
+    var pts = S.history.slice();
+    var max = 0;
+    for (var i = 0; i < pts.length; i++) { var pv = ptVal(pts[i]); if (pv > max) max = pv; }
+    var now = performance.now();
+    var frac = (REDUCE || pts.length < 2 || !lastPush) ? 1 : clamp((now - lastPush) / pushGap, 0, 1);
+
+    S.history = [];
+    saveHistory();
+    lastPush = 0;
+    lastMaxTxt = "";
+    $("chart-max").textContent = "Lớn nhất: -- mW";
+
+    if (!REDUCE && pts.length) {
+      resetAnim = { pts: pts, frac: frac, yMax: dispMax || niceMax(max * 1.1), max: max, start: now, dur: 520 };
+    } else {
+      resetAnim = null;
+      dispMax = 0;
+    }
+    drawChart();
+  });
+  for (var j = 0; j < modeBtns.length; j++) {
+    modeBtns[j].addEventListener("click", function (e) { sendLamp(e.currentTarget.getAttribute("data-mode"), S.level); });
+  }
+
+  var lastSlide = 0, slideTimer = null, sl = $("slider");
+  sl.addEventListener("input", function () {
+    var v = Number(sl.value);
+    S.level = v; S.lamp = calcLamp(S.mode, v, S.dark);
+    $("v-level").textContent = v + "%"; tweenNum("v-lamp", S.lamp, pct, "%");
+    var remain = THROTTLE_MS - (Date.now() - lastSlide);
+    if (remain <= 0) {
+      if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
+      lastSlide = Date.now(); sendLamp(S.mode, v);
+    } else if (!slideTimer) {
+      slideTimer = setTimeout(function () { slideTimer = null; lastSlide = Date.now(); sendLamp(S.mode, Number(sl.value)); }, remain);
+    }
+  });
+  sl.addEventListener("change", function () {
+    if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
+    lastSlide = Date.now(); sendLamp(S.mode, Number(sl.value));
+  });
+
+  $("btn-clap").addEventListener("click", function (ev) {
+    var b = $("btn-clap"), r = b.getBoundingClientRect();
+    var w = document.createElement("span");
+    w.className = "wave";
+    w.style.left = (ev.clientX ? ev.clientX - r.left : r.width / 2) + "px";
+    w.style.top = (ev.clientY ? ev.clientY - r.top : r.height / 2) + "px";
+    b.appendChild(w);
+    setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 800);
+    sendLamp((S.lamp > 0 || S.mode === "on") ? "off" : "on", S.level);
+  });
+
+  $("btn-autowind").addEventListener("click", function () {
+    applyAutoWind(!S.autoWindOn);
+  });
+
+  $("btn-out").addEventListener("click", function () {
+    var open = this.getAttribute("aria-expanded") !== "true";
+    this.setAttribute("aria-expanded", String(open));
+    $("lane-out").hidden = !open;
+    this.firstChild.textContent = open ? "Ẩn phần đèn nhà " : "Đèn nhà lấy điện từ đâu? ";
+    setTimeout(drawChart, 0);
+  });
+
+  window.addEventListener("resize", drawChart);
+
+  /* ═══ KHỞI CHẠY ═══ */
+  loadHistory();
+  applyTheme(store("ecovilla_theme", "dark"));
+  applyAutoWind(store("ecovilla_autowind", "1") !== "0");
+  applySource(store("ecovilla_source", "wind"));
+  render();
+  if (EMBED || location.protocol === "file:" || location.search.indexOf("demo=1") !== -1) startDemo();
+  else { poll(); realTimer = setInterval(poll, POLL_MS); }
+})();
+</script>
+</body>
+</html>
