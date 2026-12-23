@@ -31,7 +31,7 @@ hole.position.set(P+T/2+.14,3.15,-.1); hole.visible=false; hole.userData.hole=tr
 const quadCss=(p,W,H)=>{const[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=p,a1=x1-x2,a2=x3-x2,b1=y1-y2,b2=y3-y2,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,den=a1*b2-a2*b1,g=(sx*b2-a2*sy)/den,h=(a1*sy-sx*b1)/den;
   return`matrix3d(${(x1-x0+g*x1)/W},${(y1-y0+g*y1)/W},0,${g/W},${(x3-x0+h*x3)/H},${(y3-y0+h*y3)/H},0,${h/H},0,0,1,0,${x0},${y0},0,1)`};
 function tvFrame(){ const t=Math.tan((innerWidth<innerHeight?40:34)*rad), d=clamp(1.28/(t*innerWidth/innerHeight),2.1,3.7);
-  view.pos.set(P+T/2+.14+d,EYE,-.1); view.yaw=Math.PI/2; view.pitch=Math.atan2(3.15-EYE,d); view.fov=innerWidth<innerHeight?80:68; untw(view) }
+  view.pos.set(P+T/2+.14+d,EYE,-.1); view.yaw=Math.PI/2; view.pitch=Math.atan2(3.15-EYE,d); view.fov=innerWidth<innerHeight?80:68; untw(view); TV.at=view.pos.clone() }
 function tvPlace(){ const on=!!player.firstChild; let tv=on; if(!on){hole.visible=false;return} const s=player.style, el=$('tv');
   if(TV.open&&!TV.closing&&!el.hidden&&TV.tab==='yt'&&!el.getAnimations().some(a=>a.playState==='running')){ const r=$('ytBox').getBoundingClientRect(),b=$('ytBody').getBoundingClientRect();
     s.zIndex=7; s.opacity=1; s.width=r.width+'px'; s.height=r.height+'px'; s.transform=`translate(${r.left}px,${r.top}px)`; s.clipPath=`inset(${Math.max(0,b.top-r.top)}px 0 ${Math.max(0,r.bottom-b.bottom)}px 0)`; hole.visible=false; return }

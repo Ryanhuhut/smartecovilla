@@ -605,7 +605,8 @@ function tags(){ document.body.classList.toggle('busy',state.cut===2||state.name
 
 /* ================= VÒNG LẶP ================= */
 function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,state.real?autoQ:2));renderer.setSize(innerWidth,innerHeight,false);const near=Math.abs(view.dist-homeDist)<.01;fit();if(near)view.dist=homeDist}
-addEventListener('resize',()=>{resize();rotIco();if(state.mode==='in'&&!state.ar&&!TV.open){if(TV.yt&&state.room===1)tvFrame();else view.fov=innerWidth<innerHeight?80:68}});
+/* chỉ chỉnh góc nhìn khi thật sự xoay dọc/ngang; chỉ canh lại tivi nếu vẫn đang đứng ở chỗ xem */
+let wasLand=land(); addEventListener('resize',()=>{resize();rotIco();if(land()===wasLand)return;wasLand=land();if(state.mode!=='in'||state.ar||TV.open)return; if(TV.yt&&TV.at&&view.pos.distanceTo(TV.at)<.1)tvFrame();else view.fov=wasLand?68:80});
 function pose(dt){ if(state.ar){arPose(dt);return}
   if(gy.on&&gy.seen){const g=gyYP();look.yaw=g.yaw+gy.off;look.pitch=g.pitch}else{look.yaw=view.yaw;look.pitch=view.pitch}
   let mv=hold+holdWalk()+(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0); const tr=(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)-(keys.has('KeyD')||keys.has('ArrowRight')?1:0); if(tr)view.yaw+=tr*1.6*dt;
